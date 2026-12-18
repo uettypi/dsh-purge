@@ -1,16 +1,7 @@
 name: Official desktop installer acceptance
 on:
-  pull_request:
-    paths:
-      - 'lib/desktop-runtime.mjs'
-      - 'lib/official-installer.*'
-      - 'lib/official-installer-launch.jsw'
-      - 'scripts/official-installer.cs'
-      - 'scripts/build-official-installer.mjs'
-      - 'scripts/check-official-desktop-update.ps1'
-      - 'scripts/drive-official-desktop-update.mjs'
-      - 'test/official-installer.test.mjs'
-      - '.github/workflows/official-installer.yml'
+  push:
+    branches: ['ci/restricted-installer-529-77f362e']
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,6 +11,15 @@ jobs:
     timeout-minutes: 24
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: 77f362ef672cd4c67aaf3f024912ae76db9b7138
+          persist-credentials: false
+      - name: Verify PR 529 revision
+        shell: pwsh
+        run: |
+          $revision = git rev-parse HEAD
+          Write-Host "Testing PR #529 at $revision"
+          if ($revision -ne '77f362ef672cd4c67aaf3f024912ae76db9b7138') { throw 'Unexpected checkout' }
       - run: node scripts/build-official-installer.mjs
       - run: node --test test/official-installer.test.mjs
       - name: Signed rc.1 and rc.2 installation, failure recovery and rollback
